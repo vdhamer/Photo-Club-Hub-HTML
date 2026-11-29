@@ -1,5 +1,9 @@
 # Photo Club Hub HTML — Claude Code guidance
 
+## Working agreement
+
+Rules for Claude Code that apply to all four Photo Club Hub repos (including: do not stage, commit, push or merge unless asked) are in one place: [Working agreement in vdhamer/Photo-Club-Hub `CLAUDE.md`](https://github.com/vdhamer/Photo-Club-Hub/blob/main/CLAUDE.md#working-agreement-common-to-all-four-photo-club-hub-repos). Read it first; this file only adds what is specific to this repo.
+
 ## What this project is
 
 A macOS app that loads photo club membership data into CoreData and then generates a static website using the [Ignite](https://github.com/twostraws/Ignite) framework. The generated site has one page per photo club (planned: also one page per club/language combination), and one page per expertise/language combination.
