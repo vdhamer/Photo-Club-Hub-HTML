@@ -107,6 +107,7 @@ it allows users to view the images on devices running Android, Windows, macOS, e
 | Lists photo museums | yes | -✲ |
 | Lists current club members | yes | yes |
 | Lists former club members | optionally | optionally |
+| Lists clubs that may have stopped | optionally | -✲ |
 | Displays member portfolios | yes | yes |
 | Linkable member portfolios | partially✲ | yes |
 | Autoplay of portfolios | yes | yes |
