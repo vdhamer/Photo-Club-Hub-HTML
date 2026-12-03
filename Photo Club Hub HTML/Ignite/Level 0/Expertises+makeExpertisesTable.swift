@@ -77,7 +77,10 @@ extension ExpertisesPage {
             Column { // localized name
                 let url: String =
                     "/\(ExpertisesPage.relativePath(languageID: pageLanguageID, expertiseID: expertise.id))/"
-                let count: Int = PhotographerExpertise.count(context: moc, expertiseID: expertise.id)
+                let expertiseID: String = expertise.id
+                let count: Int = moc.performAndWait {
+                    (try? moc.count(for: PhotographerExpertise.inScopeFetchRequest(expertiseID: expertiseID))) ?? 0
+                }
                 let nonBreakingSpace: String = "\u{202F}" // Unicode non-breaking (narrow width) space
                 let multiplicationX = "×" // a typography thing
                 Group {
