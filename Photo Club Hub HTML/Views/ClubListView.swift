@@ -194,7 +194,8 @@ struct ClubListView: View {
     /// Runs *Actions → Generate*: spinner up, publish, report, then the slow geocoding tail unattended.
     ///
     /// The alert is raised when `publishAllLevels` returns — the moment the site is on disk — and not when this
-    /// task ends, because reverse-geocoding runs on for about five minutes after that (#246).
+    /// task ends, because reverse-geocoding can run on for a long time after that (#246). How long is explained at
+    /// ``translateTownsAndCountries()``.
     ///
     /// `@MainActor` is what lets the `Task` write its `@State`s. It does not put the generating on the main
     /// thread: `publishAllLevels` is `nonisolated`, so the `performAndWait` work inside it stays off the main
@@ -222,10 +223,11 @@ struct ClubListView: View {
     /// Reverse-geocodes the organizations whose town and country are not yet translated, and keeps
     /// ``RecordsFooterView`` informed about whether that is still going on.
     ///
-    /// Used after *Generate* and by *Translate locations*. It can be slow (about 10–20 on an empty store)
-    /// because the geocoding server is throttled, so after a Generate it runs once the
-    /// alert is up rather than before publishing. Its `LocalizedAddress` rows become the localized Country and
-    /// Town columns on the next Generate. CoreData acts as the cache that keeps the server from being asked again.
+    /// Used after *Generate* and by *Translate locations*. It can be slow because the geocoding server is throttled
+    /// to 50 requests per minute: an empty store with 710 organizations in 2 languages takes 2 x 710 / 50 = 28 minutes.
+    /// So after a Generate it runs once the alert is up rather than before publishing.
+    /// Its `LocalizedAddress` rows become the localized Country and Town columns on the next Generate.
+    /// CoreData acts as the cache that keeps the server from being asked again.
     ///
     /// The database cannot tell whether a sweep is running: the geocoder's work list lives in memory. Hence the
     /// count kept here, which the footer shows as a ⏳ in front of "257 of 294 locations translated" (#271). A count
