@@ -167,11 +167,17 @@ struct Members: StaticPage {
 
 extension Members {
 
-    /// Whether the site gives `club` a members page, and links to it from the club list: only if the page would list
-    /// someone, meaning a current member, or a former one providing that former members are shown.
+    /// Whether the site generates a members page for `club`. This is the one place that decides:
+    /// `Level2Pages` generates exactly these pages, and every link to a members page asks here first.
+    ///
+    /// Two conditions. The club must be active (HTML#279): inactive and possibly inactive clubs keep their
+    /// memberships on expertise pages, but get no page of their own. And the page must list someone, meaning
+    /// a current member, or a former one providing that former members are shown.
     /// A club whose only listed member has left (fegGemert, Oct 2026) would otherwise get a link,
     /// a count of 0, and a page with an empty table.
     static func hasMembersPage(club: Organization, showFormerMembers: Bool) -> Bool {
+        guard club.status == .active else { return false }
+
         let hasCurrentMembers = club.members.contains { $0.isFormerMember == false }
         let hasFormerMembers = club.members.contains { $0.isFormerMember }
         return hasCurrentMembers || (showFormerMembers && hasFormerMembers)
