@@ -46,8 +46,10 @@ struct Level2Pages: Site {
         // These would also be filtered out below when we generate pages for only Organizations
         // with at least one Member because Museums are not allowed to have Members.
         // But it is included here for clarity, safety (e.g. if new OrganizationTypes are added), and performance.
+        // Which of these clubs get a page, status included, is left to `Members.hasMembersPage` below (HTML#279).
+        // Every link to a members page asks the same function, so no link points at a page that isn't generated.
         clubsFetch.predicate = NSPredicate(format: "organizationType_.organizationTypeName_ = %@",
-                                         argumentArray: [clubType])
+                                           argumentArray: [clubType])
         clubsFetch.sortDescriptors = [NSSortDescriptor(key: "nickName_", ascending: true)] // determinism only
         let clubs = (try? moc.fetch(clubsFetch)) ?? []
 
