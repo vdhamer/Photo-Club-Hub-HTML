@@ -21,8 +21,11 @@ extension OrganizationsPage {
 
     /// Builds organizations tables from the records in Core Data.
     ///
-    /// Fetches `Organization` entities matching `organizationType`, sorted by town and name,
-    /// and returns an Ignite `Table` plus the number of organizations found.
+    /// Fetches the active `Organization`s of `organizationType` (HTML#279), and returns an Ignite `Table`
+    /// plus the number of organizations in it.
+    /// Inactive, possibly inactive and rejected ones get no row and are not counted.
+    ///
+    /// A club's name and member count link to its members page only when `Members.hasMembersPage` says it has one.
     ///
     /// Country and Town columns show geocoded localized names using the `LocalizedAddress` table,
     /// falling back to the JSON-provided town when a language or its `LocalizedAddress` row is missing.
@@ -34,6 +37,7 @@ extension OrganizationsPage {
     ///
     /// - Parameters:
     ///   - moc: The Core Data managed object context used for fetching.
+    ///   - organizationType: Which kind of organization the table lists, clubs or museums.
     ///   - pageLanguageID: ISO 639-1 language code used for localization and internal link paths.
     /// - Returns: `MakeClubsTableResult` containing the rendered table and number of found Organizations.
     mutating func makeOrgTable(moc: NSManagedObjectContext,
@@ -44,8 +48,12 @@ extension OrganizationsPage {
 
             // All organization types: unsorted fetch -> sorted in-memory below by localCountry → localTown → Name
 
-            fetchRequest.predicate = NSPredicate(format: "organizationType_.organizationTypeName_ = %@",
-                                                 argumentArray: [organizationType.rawValue])
+            // Only active organizations get a row, and thereby count (HTML#279).
+            fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                NSPredicate(format: "organizationType_.organizationTypeName_ = %@",
+                            argumentArray: [organizationType.rawValue]),
+                Organization.activePredicate
+            ])
             var organizations: [Organization] = try moc.fetch(fetchRequest)
 
             // Fetch Language entity for this page (used for LocalizedAddress lookup and sorting)
