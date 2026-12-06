@@ -78,7 +78,7 @@ extension ExpertisesPage {
                 let url: String =
                     "/\(ExpertisesPage.relativePath(languageID: pageLanguageID, expertiseID: expertise.id))/"
                 let expertiseID: String = expertise.id
-                let count: Int = moc.performAndWait {
+                let count: Int = moc.performAndWait { // the request ExpertisePage lists with, so the counts match
                     (try? moc.count(for: PhotographerExpertise.inScopeFetchRequest(expertiseID: expertiseID))) ?? 0
                 }
                 let nonBreakingSpace: String = "\u{202F}" // Unicode non-breaking (narrow width) space

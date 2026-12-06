@@ -291,19 +291,3 @@ struct ExpertisePage: StaticPage {
                "border: \(cellBorderWidth)px solid #DEE2E6")
     }
 }
-
-extension PhotographerExpertise { // will move to Package (Data#124)
-
-    /// Fetches the photographers listed on the page of an expertise: those with at least one membership of a club that
-    /// is in scope, meaning any status except rejected, as in `Organization.inScopePredicate` (HTML#279).
-    /// `ExpertisesPage` counts with the same request, so its counts match these pages.
-    static func inScopeFetchRequest(expertiseID: String) -> NSFetchRequest<PhotographerExpertise> {
-        let request: NSFetchRequest<PhotographerExpertise> = PhotographerExpertise.fetchRequest()
-        // ANY tests each membership separately: a photographer who is also in a rejected club is still listed.
-        request.predicate = NSPredicate(
-            format: "expertise_.id_ = %@ AND ANY photographer_.memberships_.organization_.status_ != %@",
-            argumentArray: [expertiseID, OrganizationStatus.rejected.rawValue])
-        return request
-    }
-
-}
